@@ -1,0 +1,59 @@
+{
+  "name": "sparkdots",
+  "version": "1.0.0",
+  "description": "SparkDots - Installable PC desktop clone of always-on AI agents (Dots) with a Gemini-inspired UI, cute customizable bots, per-bot isolated browsers & computers, 24/7 scheduler, easy app connectors, and permission-gated PC control.",
+  "main": "src/main/main.js",
+  "author": "shauryamishra654123",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.sparkdots.desktop",
+    "productName": "SparkDots",
+    "copyright": "Copyright © 2026 SparkDots",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SparkDots"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    }
+  }
+}
