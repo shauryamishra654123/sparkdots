@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SparkDots — Always-On AI Bots</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="sparkle-logo">✦</span>
+        <div>
+          <div class="brand-name">SparkDots</div>
+          <div class="brand-sub">24/7 AI Desktop</div>
+        </div>
+      </div>
+
+      <button id="btn-new-bot" class="btn-primary full-width">+ New Custom Bot</button>
+
+      <div class="sidebar-section-label">YOUR BOTS</div>
+      <div id="bot-list" class="bot-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="btn-open-connectors" class="nav-pill">🔌 App Connectors</button>
+        <button id="btn-open-pc" class="nav-pill">🖥️ PC Control</button>
+        <button id="btn-open-settings" class="nav-pill">⚙️ AI Settings</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="active-bot-header">
+          <div id="header-avatar"></div>
+          <div>
+            <div class="header-name-row">
+              <span id="header-bot-name" class="header-bot-name">Mochi</span>
+              <span id="header-bot-handle" class="handle-pill">@mochi-dot</span>
+              <span id="header-status-dot" class="status-pill online">24/7 Online</span>
+            </div>
+            <div id="header-bot-role" class="header-bot-role">Daily Assistant</div>
+          </div>
+        </div>
+
+        <div class="view-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="chat">Chat</button>
+          <button class="tab-btn" data-tab="browser">Browser</button>
+          <button class="tab-btn" data-tab="computer">Computer</button>
+          <button class="tab-btn" data-tab="tasks">24/7 Tasks</button>
+          <button class="tab-btn" data-tab="memory">Memory</button>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-edit-bot" class="icon-btn" title="Customize Bot">✨</button>
+          <button id="btn-delete-bot" class="icon-btn danger" title="Delete Bot">🗑️</button>
+        </div>
+      </header>
+
+      <!-- Tab: Chat -->
+      <section id="tab-chat" class="tab-panel active">
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-composer-wrap">
+          <div class="chat-composer">
+            <input id="chat-input" type="text" placeholder="Ask your Dot to research, code, watch a site, or run a task..." />
+            <button id="btn-send-chat" class="btn-send">Send</button>
+          </div>
+          <div class="composer-meta">
+            <span id="chat-mode-hint">Provider: Demo Mode</span>
+            <button id="btn-clear-chat" class="link-btn">Clear chat</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Isolated Per-Bot Browser -->
+      <section id="tab-browser" class="tab-panel">
+        <div class="browser-toolbar">
+          <button id="br-back" class="icon-btn" title="Back">←</button>
+          <button id="br-forward" class="icon-btn" title="Forward">→</button>
+          <button id="br-reload" class="icon-btn" title="Reload">↻</button>
+          <input id="br-url" type="text" class="browser-url" placeholder="https://..." />
+          <button id="br-go" class="btn-secondary">Go</button>
+          <span id="br-partition" class="partition-badge">persist:bot-mochi</span>
+        </div>
+        <div id="browser-host" class="browser-host"></div>
+      </section>
+
+      <!-- Tab: Isolated Per-Bot Computer -->
+      <section id="tab-computer" class="tab-panel">
+        <div class="computer-top">
+          <div>
+            <div class="section-title">Dedicated Bot Computer</div>
+            <div id="comp-path" class="muted-path">Loading workspace...</div>
+          </div>
+          <div class="row-gap">
+            <button id="comp-refresh" class="btn-secondary">Refresh</button>
+            <button id="comp-open-folder" class="btn-secondary">Open in Explorer</button>
+          </div>
+        </div>
+
+        <div class="computer-grid">
+          <div class="card files-card">
+            <div class="card-header">
+              <span>Workspace Files</span>
+              <button id="comp-new-file" class="link-btn">+ New file</button>
+            </div>
+            <div id="comp-file-list" class="file-list"></div>
+          </div>
+
+          <div class="card editor-card">
+            <div class="card-header">
+              <span id="comp-editor-title">Select a file</span>
+              <button id="comp-save-file" class="btn-primary small">Save File</button>
+            </div>
+            <textarea id="comp-editor" class="code-editor" placeholder="Choose a file on the left or create a new one..."></textarea>
+          </div>
+        </div>
+
+        <div class="card terminal-card">
+          <div class="card-header">
+            <span>Bot Terminal (isolated to this bot's workspace)</span>
+          </div>
+          <div id="comp-term-out" class="term-out">Ready. Run commands like ls, dir, node -v, or echo hello &gt; note.txt</div>
+          <div class="term-input-row">
+            <span class="prompt">$</span>
+            <input id="comp-term-in" type="text" placeholder="Type command and press Enter..." />
+            <button id="comp-term-run" class="btn-secondary">Run</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: 24/7 Tasks & Activity -->
+      <section id="tab-tasks" class="tab-panel">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-header"><span>Schedule 24/7 Recurring Task</span></div>
+            <div class="form-stack">
+              <input id="task-title" type="text" placeholder="Task title (e.g., Check GitHub issues)" />
+              <textarea id="task-prompt" rows="3" placeholder="What should this bot do automatically?"></textarea>
+              <div class="row-gap">
+                <select id="task-interval">
+                  <option value="1">Every 1 minute (test)</option>
+                  <option value="5">Every 5 minutes</option>
+                  <option value="15">Every 15 minutes</option>
+                  <option value="60" selected>Every 1 hour</option>
+                  <option value="360">Every 6 hours</option>
+                  <option value="1440">Every day</option>
+                </select>
+                <button id="btn-add-task" class="btn-primary">+ Schedule Task</button>
+              </div>
+            </div>
+            <div id="task-list" class="task-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span>Live Activity Feed</span></div>
+            <div id="activity-list" class="activity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Memory & Rules -->
+      <section id="tab-memory" class="tab-panel">
+        <div class="card">
+          <div class="card-header"><span>Persistent Memory for this Bot</span></div>
+          <div class="row-gap" style="margin-bottom: 12px;">
+            <input id="mem-input" type="text" style="flex:1;" placeholder="Add a preference, rule, or fact this Dot should always remember..." />
+            <button id="btn-add-mem" class="btn-primary">Remember</button>
+          </div>
+          <div id="mem-list" class="mem-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Create / Edit Custom Bot -->
+  <div id="modal-bot" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="modal-bot-title">Create Custom Bot</h2>
+        <button class="icon-btn modal-close" data-close="modal-bot">✕</button>
+      </div>
+      <div class="bot-studio-grid">
+        <div class="studio-preview">
+          <div id="studio-avatar-preview"></div>
+          <div class="studio-preview-hint">Live animated preview</div>
+        </div>
+        <div class="form-stack">
+          <label>Name <input id="fb-name" type="text" placeholder="e.g., Pixel" /></label>
+          <label>Role <input id="fb-role" type="text" placeholder="e.g., Study Buddy & Coder" /></label>
+          <label>Personality / System Prompt <textarea id="fb-prompt" rows="3" placeholder="How should this bot behave?"></textarea></label>
+          <label>Browser Home URL <input id="fb-browser" type="text" placeholder="https://www.google.com" /></label>
+          <div class="row-2">
+            <label>Shape
+              <select id="fb-shape">
+                <option value="blob">Round Blob</option>
+                <option value="squircle">Squircle</option>
+                <option value="cloud">Cute Cloud</option>
+                <option value="hex">Gem Hex</option>
+              </select>
+            </label>
+            <label>Eyes
+              <select id="fb-eyes">
+                <option value="happy">Happy</option>
+                <option value="star">Sparkle Stars</option>
+                <option value="wink">Wink</option>
+                <option value="chill">Chill</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-2">
+            <label>Accessory
+              <select id="fb-accessory">
+                <option value="blush">Blush Cheeks</option>
+                <option value="headphones">Headphones</option>
+                <option value="antenna">Antenna</option>
+                <option value="glasses">Glasses</option>
+                <option value="crown">Crown</option>
+              </select>
+            </label>
+            <label>Action Policy
+              <select id="fb-policy">
+                <option value="ask">Ask First (Safe)</option>
+                <option value="auto">Auto Execute</option>
+                <option value="handoff">Hand Off to Me</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-2">
+            <label>Color 1 <input id="fb-color" type="color" value="#8ab4f8" /></label>
+            <label>Color 2 <input id="fb-accent" type="color" value="#c58af9" /></label>
+          </div>
+          <label class="checkbox-row">
+            <input id="fb-pc" type="checkbox" />
+            <span>Allow local PC control (permission-gated)</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-close" data-close="modal-bot">Cancel</button>
+        <button id="btn-save-bot" class="btn-primary">Save Bot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: App Connectors Hub -->
+  <div id="modal-connectors" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>App Connectors Hub</h2>
+        <button class="icon-btn modal-close" data-close="modal-connectors">✕</button>
+      </div>
+      <div id="connectors-grid" class="connectors-grid"></div>
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-header"><span>+ Add Custom App / MCP Server / Webhook</span></div>
+        <div class="row-gap">
+          <input id="cc-name" type="text" placeholder="App name (e.g., Linear)" />
+          <input id="cc-url" type="text" style="flex:1;" placeholder="https://api.example.com/mcp" />
+          <input id="cc-token" type="password" placeholder="Token (optional)" />
+          <button id="btn-add-custom-conn" class="btn-primary">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Local PC Control -->
+  <div id="modal-pc" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>Local PC Control</h2>
+        <button class="icon-btn modal-close" data-close="modal-pc">✕</button>
+      </div>
+      <div id="pc-stats-grid" class="stats-grid"></div>
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-header"><span>Quick Actions</span></div>
+        <div class="row-gap" style="margin-bottom: 10px;">
+          <input id="pc-open-input" type="text" style="flex:1;" placeholder="URL or app/file path (e.g., https://github.com)" />
+          <button id="btn-pc-open" class="btn-secondary">Open on PC</button>
+          <button id="btn-pc-clip" class="btn-secondary">Read Clipboard</button>
+        </div>
+        <div class="row-gap">
+          <input id="pc-cmd-input" type="text" style="flex:1;" placeholder="Run a local PC command with active bot permission..." />
+          <button id="btn-pc-run" class="btn-primary">Run Command</button>
+        </div>
+        <div id="pc-output" class="term-out" style="margin-top:10px; min-height: 70px;">PC Control output will appear here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: AI Settings -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>AI Model & Background Settings</h2>
+        <button class="icon-btn modal-close" data-close="modal-settings">✕</button>
+      </div>
+      <div class="form-stack">
+        <label>AI Provider
+          <select id="st-provider">
+            <option value="demo">Demo Mode (No API key needed)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI API</option>
+            <option value="anthropic">Anthropic Claude API</option>
+            <option value="ollama">Ollama (Local Offline AI)</option>
+          </select>
+        </label>
+        <label>API Key (Gemini / OpenAI / Anthropic)
+          <input id="st-key" type="password" placeholder="Paste API key here..." />
+        </label>
+        <label>Model Name
+          <input id="st-model" type="text" placeholder="gemini-2.5-flash / gpt-4o-mini / llama3.2" />
+        </label>
+        <label>Ollama URL (if using local Ollama)
+          <input id="st-ollama" type="text" placeholder="http://localhost:11434" />
+        </label>
+        <label class="checkbox-row">
+          <input id="st-bg" type="checkbox" checked />
+          <span>Keep bots running 24/7 in system tray when window closes</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary modal-close" data-close="modal-settings">Cancel</button>
+        <button id="btn-save-settings" class="btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="botAvatars.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
