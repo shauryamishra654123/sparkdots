@@ -5,9 +5,6 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build-win:
     runs-on: windows-latest
@@ -24,14 +21,11 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build Windows .exe installer
-        run: npx electron-builder --win nsis --x64 --publish never -c.win.signAndEditExecutable=false
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          WIN_CSC_LINK: ""
-
-      - name: List built files
-        shell: bash
-        run: ls -la release/
+        run: |
+          npx electron-builder --win nsis --x64 --publish never "-c.win.signAndEditExecutable=false"
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
@@ -39,14 +33,3 @@ jobs:
           name: SparkDots-Windows-Installer
           path: release/*.exe
           if-no-files-found: error
-
-      - name: Publish GitHub Release
-        continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: SparkDots v1.0.0
-          body: Download **SparkDots-Setup-1.0.0.exe** below and run it to install SparkDots on Windows. If Windows SmartScreen warns you, click **More info -> Run anyway**.
-          files: release/*.exe
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
